@@ -1,0 +1,123 @@
+const songs = [
+
+{
+    title: "Dooron Dooron",
+    artist: "Paresh Pahuja",
+    src: "songs/DooronDooron.mp3"
+},
+{
+    title: "Bairan",
+    artist: "Banjaare",
+    src: " songs/Bairan.mp3"
+},
+{
+    title: "Raabta",
+    artist: "Arijit Singh",
+    src: "songs/Raabta.mp3"
+}
+
+];
+
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const artist = document.getElementById("artist");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
+const volume = document.getElementById("volume");
+const playlist = document.getElementById("playlist");
+const duration = document.getElementById("duration");
+const currentTime = document.getElementById("current-time");
+
+let songIndex = 0;
+
+loadSong(songIndex);
+
+function loadSong(index){
+    title.textContent = songs[index].title;
+    artist.textContent = songs[index].artist;
+    audio.src = songs[index].src;
+}
+
+function playPause(){
+    if(audio.paused){
+        audio.play();
+        playBtn.innerHTML = "⏸";
+    }else{
+        audio.pause();
+        playBtn.innerHTML = "▶";
+    }
+}
+
+function nextSong(){
+    songIndex++;
+    if(songIndex >= songs.length){
+        songIndex = 0;
+    }
+    loadSong(songIndex);
+    audio.play();
+    playBtn.innerHTML = "⏸";
+}
+
+function prevSong(){
+    songIndex--;
+    if(songIndex < 0){
+        songIndex = songs.length - 1;
+    }
+    loadSong(songIndex);
+    audio.play();
+    playBtn.innerHTML = "⏸";
+}
+
+audio.addEventListener("timeupdate", () => {
+
+    progress.max = audio.duration;
+    progress.value = audio.currentTime;
+
+    currentTime.textContent = formatTime(audio.currentTime);
+    duration.textContent = formatTime(audio.duration);
+});
+
+progress.addEventListener("input", () => {
+    audio.currentTime = progress.value;
+});
+
+volume.addEventListener("input", () => {
+    audio.volume = volume.value;
+});
+
+function formatTime(time){
+    if(isNaN(time)) return "0:00";
+
+    let minutes = Math.floor(time / 60);
+    let seconds = Math.floor(time % 60);
+
+    if(seconds < 10){
+        seconds = "0" + seconds;
+    }
+
+    return minutes + ":" + seconds;
+}
+
+songs.forEach((song,index)=>{
+
+    const li = document.createElement("li");
+
+    li.textContent = song.title + " - " + song.artist;
+
+    li.addEventListener("click", () => {
+
+        songIndex = index;
+
+        loadSong(songIndex);
+
+        audio.play();
+
+        playBtn.innerHTML = "⏸";
+    });
+
+    playlist.appendChild(li);
+});
+
+audio.addEventListener("ended", () => {
+    nextSong();
+});
